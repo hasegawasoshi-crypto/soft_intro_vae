@@ -14,7 +14,7 @@ import torchvision.utils as vutils
 import torch.nn.functional as F
 from torchvision.utils import make_grid
 from torchvision.datasets import CIFAR10, MNIST, FashionMNIST, SVHN
-from torchvision import transforms
+from torchvision import transforms, datasets
 
 # standard
 import os
@@ -205,7 +205,7 @@ class SoftIntroVAE(nn.Module):
         return y
 
     def sample_with_noise(self, num_samples=1, device=torch.device("cpu"), y_cond=None):
-        z = torch.randn(num_samples, self.z_dim).to(device)
+        z = torch.randn(num_samples, self.zdim).to(device)
         return self.decode(z, y_cond=y_cond)
 
     def encode(self, x, o_cond=None):
@@ -335,7 +335,7 @@ Train Functions
 
 
 def train_soft_intro_vae(dataset='cifar10', z_dim=128, lr_e=2e-4, lr_d=2e-4, batch_size=128, num_workers=4,
-                         start_epoch=0, exit_on_negative_diff=False,
+                         start_epoch=0, exit_on_negative_diff=True,
                          num_epochs=250, num_vae=0, save_interval=50, recon_loss_type="mse",
                          beta_kl=1.0, beta_rec=1.0, beta_neg=1.0, test_iter=1000, seed=-1, pretrained=None,
                          device=torch.device("cpu"), num_row=8, gamma_r=1e-8, with_fid=False):
@@ -436,6 +436,18 @@ def train_soft_intro_vae(dataset='cifar10', z_dim=128, lr_e=2e-4, lr_d=2e-4, bat
         channels = [64, 128]
         train_set = MNIST(root='./mnist_ds', train=True, download=True, transform=transforms.ToTensor())
         ch = 1
+    # --- ここからが追加/修正部分 ---
+    elif dataset == 'custom':
+        image_size = 128
+        ch = 3
+        channels = [64, 128, 256, 512, 512] # celeb128を参考に設定
+        data_path = './data/landscape/'
+        train_transform = transforms.Compose([
+            transforms.Resize((image_size, image_size)),
+            transforms.ToTensor(),
+        ])
+        train_set = datasets.ImageFolder(root=data_path, transform=train_transform)
+    # --- ここまでが追加/修正部分 ---
     else:
         raise NotImplementedError("dataset is not supported")
 
@@ -507,8 +519,9 @@ def train_soft_intro_vae(dataset='cifar10', z_dim=128, lr_e=2e-4, lr_d=2e-4, bat
 
         for batch in pbar:
             # --------------train------------
-            if dataset in ["cifar10", "svhn", "fmnist", "mnist"]:
-                batch = batch[0]
+            if dataset in ["cifar10", "svhn", "fmnist", "mnist", "custom"]: # "custom"を追加
+                if isinstance(batch, list):
+                    batch = batch[0]
             if epoch < num_vae:
                 if len(batch.size()) == 3:
                     batch = batch.unsqueeze(0)

@@ -1,0 +1,44 @@
+[project]
+name = "torch-project"
+version = "0.1.0"
+description = "A PyTorch project managed with uv."
+# 注意：Python 3.6はサポートが終了しています。可能であれば新しいバージョンへの更新を推奨します。
+requires-python = ">=3.9" # 例として3.9以降に更新
+dependencies = [
+    "torch",
+    "numpy",
+    "certifi",
+    "cycler",
+    "dataclasses", # Python 3.7+では標準ライブラリですが念のため残します
+    "joblib",
+    "kiwisolver",
+    "matplotlib",
+    "ninja",
+    "olefile",
+    "opencv-python",
+    "pillow",
+    "pip",
+    "pyparsing",
+    "PyQt5",
+    "python-dateutil",
+    "scikit-learn",
+    "scipy",
+    "setuptools",
+    "sip",
+    "six",
+    "torchaudio",
+    "torchvision",
+    "tornado",
+    "tqdm",
+    "typing_extensions",
+    "wheel",
+    "future",
+    "kornia",
+    "protobuf",
+    "tensorboardx",
+]
+
+[tool.uv.workspace]
+members = [
+    "results_custom",
+]
